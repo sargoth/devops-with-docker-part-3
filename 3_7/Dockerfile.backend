@@ -1,0 +1,21 @@
+FROM golang:1.16-alpine
+
+ENV PORT=8080 REQUEST_ORIGIN="http://localhost:5001" CGO_ENABLED=0
+
+WORKDIR /myapp
+
+COPY code/example-backend .
+
+RUN <<EOF
+set -e
+adduser -D appuser
+go test ./...
+go build
+go clean -cache -testcache -modcache
+EOF
+
+EXPOSE 8080
+
+USER appuser
+
+CMD ["./server"]

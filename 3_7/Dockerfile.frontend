@@ -1,0 +1,22 @@
+FROM node:16-alpine
+
+WORKDIR /usr/src/app
+
+EXPOSE 5001
+
+COPY code/example-frontend .
+
+ENV REACT_APP_BACKEND_URL="http://localhost:8080"
+
+RUN <<EOF
+set -e
+npm install
+npm run build
+npm install -g serve
+rm -rf src node_modules
+npm cache clean --force
+EOF
+
+USER node
+
+CMD ["serve", "-s", "-l", "5001", "build"]
