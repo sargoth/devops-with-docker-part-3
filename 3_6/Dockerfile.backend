@@ -1,0 +1,21 @@
+FROM golang:1.16
+
+ENV PORT=8080 REQUEST_ORIGIN="http://localhost:5001"
+
+WORKDIR /myapp
+
+COPY code/example-backend .
+
+RUN <<EOF
+set -e
+useradd -m appuser
+go test ./...
+go build
+go clean -cache -testcache -modcache
+EOF
+
+EXPOSE 8080
+
+USER appuser
+
+CMD ["./server"]
